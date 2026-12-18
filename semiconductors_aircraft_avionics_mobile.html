@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071321">
+<title>Semiconductors in Aircraft & Avionics — Interactive Simulation</title>
+<style>
+:root{--bg:#071321;--panel:#102238;--panel2:#17304a;--line:#29445f;--txt:#edf6ff;--muted:#a9bfd3;--cyan:#45d8e8;--blue:#77aaff;--green:#55d99a;--orange:#ffbd69;--red:#ff737d}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#163753 0%,var(--bg) 48%);color:var(--txt);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:48px 20px 38px;text-align:center;background:linear-gradient(135deg,#0c2034dd,#102d48aa);border-bottom:1px solid var(--line)}
+.kicker{color:var(--cyan);font-size:.78rem;letter-spacing:.18em;font-weight:800;text-transform:uppercase}
+h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.08;margin:12px auto;max-width:950px}
+header p{color:var(--muted);max-width:760px;margin:12px auto 20px}
+.pill{display:inline-block;border:1px solid #3a607e;border-radius:99px;padding:5px 12px;color:#c9e6ff;font-size:.8rem;margin:4px}
+nav{position:sticky;top:0;z-index:5;background:#091827ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:10px}
+nav a{color:#c8d9e9;text-decoration:none;padding:7px 12px;border-radius:8px;font-size:.9rem}nav a:hover{background:var(--panel2);color:white}
+main{max-width:1120px;margin:auto;padding:28px 18px 70px}
+section{margin:28px 0 42px;scroll-margin-top:78px}
+h2{font-size:1.65rem;margin:0 0 8px}h3{margin:0 0 8px;font-size:1.08rem}
+.lead{color:var(--muted);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:linear-gradient(145deg,var(--panel),#0d1c2c);border:1px solid var(--line);border-radius:17px;padding:19px;box-shadow:0 12px 35px #0002}
+.card p{color:var(--muted);margin:7px 0}.card ul{padding-left:20px;margin:8px 0}.card li{margin:4px 0}
+.tag{display:inline-block;font-size:.74rem;font-weight:750;color:#071321;background:var(--cyan);border-radius:5px;padding:2px 7px;margin:0 5px 7px 0}
+.tag.green{background:var(--green)}.tag.orange{background:var(--orange)}
+.sim{border:1px solid #2d5872;background:linear-gradient(145deg,#10283e,#0b1a2a);border-radius:20px;padding:20px}
+.simtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.status{border-radius:99px;padding:4px 10px;font-size:.8rem;background:#164632;color:#9ff1c7}
+.aircraft{width:100%;height:190px;margin:12px 0 18px;background:linear-gradient(180deg,#0b2034,#122f49);border-radius:13px;display:grid;place-items:center;overflow:hidden}
+.aircraft svg{width:min(94%,720px);height:100%}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.control{background:#0b1b2b;border:1px solid var(--line);border-radius:13px;padding:15px}
+.control label{display:block;color:var(--muted);font-size:.9rem}.value{font-size:1.8rem;font-weight:800;color:white}
+input[type=range]{width:100%;accent-color:var(--cyan);margin:12px 0}
+.smallrow{display:flex;justify-content:space-between;color:var(--muted);font-size:.78rem}
+.readout{display:flex;gap:12px;flex-wrap:wrap;margin-top:15px}
+.metric{flex:1;min-width:140px;background:#0b1b2b;border:1px solid var(--line);border-radius:12px;padding:12px}
+.metric small{display:block;color:var(--muted)}.metric strong{font-size:1.25rem}
+.chain{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:17px}
+.node{position:relative;text-align:center;padding:13px 8px;border:1px solid #31516b;background:#122a40;border-radius:12px;min-height:115px}
+.node b{display:block;color:var(--cyan);font-size:.9rem}.node span{font-size:.77rem;color:var(--muted);display:block;margin-top:5px}
+.node:not(:last-child):after{content:"→";position:absolute;right:-12px;top:40%;color:var(--orange);font-size:1.2rem;z-index:1}
+.bar{height:12px;background:#23394e;border-radius:99px;overflow:hidden;margin:8px 0}.bar>i{height:100%;display:block;background:linear-gradient(90deg,var(--cyan),var(--green));width:50%;transition:width .2s}
+.note{font-size:.82rem;color:var(--muted);margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:.92rem;overflow:hidden;border-radius:12px}th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line)}th{color:var(--cyan);background:#122b42}td{background:#0e2032;color:#dce9f5}
+.materials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.material{border-top:3px solid var(--cyan)}.material:nth-child(2n){border-top-color:var(--green)}.material:nth-child(3n){border-top-color:var(--orange)}
+.band{font-size:1.5rem;font-weight:850}.muted{color:var(--muted)}
+footer{text-align:center;padding:25px;color:var(--muted);border-top:1px solid var(--line);font-size:.85rem}
+button{border:0;border-radius:10px;padding:10px 15px;background:var(--cyan);color:#061522;font-weight:800;cursor:pointer}button.secondary{background:#29445e;color:var(--txt)}button:hover{filter:brightness(1.1)}
+@media(max-width:760px){.grid,.controls{grid-template-columns:1fr}.materials{grid-template-columns:1fr 1fr}.chain{grid-template-columns:repeat(2,1fr)}.node:not(:last-child):after{display:none}.aircraft{height:145px}}
+@media(max-width:430px){.materials{grid-template-columns:1fr}nav a{font-size:.8rem;padding:6px 8px}.card{padding:15px}}
+
+/* Extra phone-first layout and touch support */
+html { -webkit-text-size-adjust: 100%; }
+body { min-width: 0; overflow-x: hidden; }
+button, input, select, a { touch-action: manipulation; }
+input[type="range"] { width: 100%; min-height: 34px; accent-color: #45d8e8; }
+button, .button { min-height: 44px; }
+table { width: 100%; }
+@media (max-width: 600px) {
+  header { padding: 30px 16px 24px; }
+  h1 { font-size: clamp(1.8rem, 9vw, 2.5rem); }
+  main, .container { width: 100%; padding-left: 14px; padding-right: 14px; }
+  nav { position: sticky; justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto;
+        -webkit-overflow-scrolling: touch; padding: 8px 10px; }
+  nav a { flex: 0 0 auto; white-space: nowrap; min-height: 40px; display: inline-flex; align-items: center; }
+  .grid, .controls, .materials, .chain { grid-template-columns: 1fr !important; }
+  .card { padding: 16px; border-radius: 14px; }
+  .node { min-width: 0; }
+  table { display: block; overflow-x: auto; white-space: normal; -webkit-overflow-scrolling: touch; }
+  th, td { min-width: 115px; padding: 9px; }
+  section { scroll-margin-top: 68px; }
+}
+@media (max-width: 380px) {
+  body { font-size: 15px; }
+  header p { font-size: .95rem; }
+  .card { padding: 13px; }
+}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Engineering Physics • Aeronautical Engineering</div>
+  <h1>Semiconductors in Aircraft &amp; Avionics</h1>
+  <p>An interactive learning simulation showing how semiconductor sensors, processors and power devices work together in a modern aircraft.</p>
+  <span class="pill">Interactive simulation</span><span class="pill">Aircraft applications</span><span class="pill">Material comparison</span>
+</header>
+<nav>
+  <a href="#simulation">Simulation</a><a href="#materials">Materials</a><a href="#applications">Aircraft systems</a><a href="#environment">Challenges</a><a href="#conclusion">Conclusion</a>
+</nav>
+<main>
+<section id="simulation">
+  <h2>1. Interactive aircraft avionics simulation</h2>
+  <p class="lead">Adjust the air-data sensor voltage and temperature. Observe how the electronic signal is converted, processed and turned into an illustrative actuator command.</p>
+  <div class="sim">
+    <div class="simtop"><strong>✈ FLIGHT CONTROL ELECTRONICS — EDUCATIONAL MODEL</strong><span class="status" id="status">● Simulation active</span></div>
+    <div class="aircraft" aria-label="Illustration of an aircraft">
+      <svg viewBox="0 0 900 230" role="img" aria-label="Aircraft side-view illustration">
+        <defs><linearGradient id="plane" x1="0" x2="1"><stop stop-color="#e9f6ff"/><stop offset="1" stop-color="#74c8e8"/></linearGradient></defs>
+        <path d="M70 120 Q100 105 170 106 L410 106 L550 30 Q570 20 585 30 L530 108 L750 108 Q820 108 850 120 Q820 134 750 134 L530 134 L585 200 Q570 210 550 200 L410 136 L170 136 Q100 136 70 120Z" fill="url(#plane)" stroke="#45d8e8" stroke-width="2"/>
+        <path d="M270 109 L330 72 L352 72 L330 109 M270 133 L330 170 L352 170 L330 133" fill="#6ba7ff" opacity=".8"/>
+        <circle cx="430" cy="121" r="7" fill="#102238"/><path d="M90 120 H820" stroke="#45d8e8" stroke-width="2" opacity=".5" stroke-dasharray="7 9"/>
+        <text x="450" y="220" fill="#a9bfd3" text-anchor="middle" font-size="13">Simplified aircraft illustration — not to scale</text>
+      </svg>
+    </div>
+    <div class="controls">
+      <div class="control">
+        <label for="temp">Avionics temperature</label><div class="value"><span id="tempVal">27</span> °C</div>
+        <input id="temp" type="range" min="-55" max="125" value="27" step="1">
+        <div class="smallrow"><span>−55 °C</span><span>+125 °C</span></div>
+        <p class="note">Typical operating range used in the project report. Temperature changes intrinsic carrier concentration in silicon.</p>
+      </div>
+      <div class="control">
+        <label for="voltage">Air-data sensor output</label><div class="value"><span id="voltVal">2.50</span> V</div>
+        <input id="voltage" type="range" min="0" max="5" value="2.5" step=".05">
+        <div class="smallrow"><span>0 V</span><span>5 V</span></div>
+        <p class="note">A hypothetical analogue sensor signal. The reference level in this demonstration is 2.50 V.</p>
+      </div>
+    </div>
+    <div class="readout">
+      <div class="metric"><small>Silicon intrinsic carrier concentration</small><strong id="carrier">1.00 × 10¹⁰ cm⁻³</strong></div>
+      <div class="metric"><small>12-bit ADC output</small><strong id="adc">2048 / 4095</strong></div>
+      <div class="metric"><small>Illustrative actuator command</small><strong id="command">0%</strong></div>
+    </div>
+    <div class="bar"><i id="commandBar"></i></div>
+    <div class="chain">
+      <div class="node"><b>01 · SENSOR</b><span>Silicon MEMS pressure sensor detects air pressure.</span></div>
+      <div class="node"><b>02 · CONDITION</b><span>Transistors and amplifiers filter and strengthen the signal.</span></div>
+      <div class="node"><b>03 · CONVERT</b><span>ADC converts analogue voltage into digital data.</span></div>
+      <div class="node"><b>04 · PROCESS</b><span>CMOS processor or FPGA evaluates the information.</span></div>
+      <div class="node"><b>05 · DRIVE</b><span>Power MOSFET or IGBT switches actuator power.</span></div>
+      <div class="node"><b>06 · ACTUATE</b><span>Actuator receives a control command.</span></div>
+    </div>
+    <p class="note" id="explain">The sensor is at the reference voltage. The illustrative controller requests no correction.</p>
+    <button class="secondary" id="reset" type="button">↺ Reset simulation</button>
+    <p class="note"><strong>Important:</strong> This is a classroom demonstration, not a real aircraft flight-control system. The voltage reference, ADC resolution and proportional command are illustrative assumptions, not aircraft specifications. The actuator command is not connected to a physical device.</p>
+  </div>
+</section>
+
+<section id="materials">
+  <h2>2. Semiconductor materials used in aircraft</h2>
+  <p class="lead">Different materials are selected according to their band gap, switching speed, temperature capability, frequency response and power-handling needs.</p>
+  <div class="materials">
+    <article class="card material"><span class="tag">General electronics</span><h3>Silicon (Si)</h3><div class="band">1.12 eV</div><p>Used in flight computers, memory, processors, MEMS pressure sensors, gyroscopes, diodes and many power devices.</p><p><strong>Why:</strong> Mature manufacturing, good reliability and a useful balance of electrical properties.</p></article>
+    <article class="card material"><span class="tag green">RF &amp; optoelectronics</span><h3>Gallium Arsenide (GaAs)</h3><div class="band">1.42 eV</div><p>Used in specialised RF circuits, microwave devices, laser diodes and high-efficiency multi-junction solar cells.</p><p><strong>Why:</strong> High electron mobility and direct band gap.</p></article>
+    <article class="card material"><span class="tag orange">High power</span><h3>Silicon Carbide (SiC)</h3><div class="band">≈3.26 eV</div><p>Used in high-power MOSFETs and diodes for electrical power conversion and demanding thermal environments.</p><p><strong>Why:</strong> High breakdown field and high-temperature capability.</p></article>
+    <article class="card material"><span class="tag orange">High frequency</span><h3>Gallium Nitride (GaN)</h3><div class="band">≈3.40 eV</div><p>Used in radar RF power amplifiers, specialised fast power converters and LEDs.</p><p><strong>Why:</strong> High-frequency operation and strong power-handling capability.</p></article>
+    <article class="card material"><span class="tag">Specialised sensing</span><h3>Germanium (Ge)</h3><div class="band">0.66 eV</div><p>Used in specialised infrared optics/detectors and SiGe radio-frequency integrated circuits.</p><p><strong>Why:</strong> Useful infrared response and compatibility with some silicon-based processes.</p></article>
+  </div>
+  <p class="note">Band-gap values are approximate and depend on material structure and conditions. A material's appearance in this list does not mean it is used in every aircraft.</p>
+</section>
+
+<section id="applications">
+  <h2>3. Where semiconductors are used in aircraft</h2>
+  <p class="lead">A modern aircraft contains many electronic systems. Semiconductor devices sense, process, communicate, display and control information.</p>
+  <div class="card">
+    <table>
+      <thead><tr><th>Aircraft system</th><th>Semiconductor devices/materials</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>Flight computers</td><td>Silicon CMOS ICs, microprocessors, FPGA</td><td>Process flight and control data</td></tr>
+        <tr><td>Air-data system</td><td>Silicon MEMS pressure sensors</td><td>Measure pressure and support altitude/airspeed calculations</td></tr>
+        <tr><td>Navigation</td><td>Silicon ICs, RF transistors</td><td>Process GNSS and navigation signals</td></tr>
+        <tr><td>Radar</td><td>GaN and GaAs RF devices</td><td>Transmit and receive microwave signals</td></tr>
+        <tr><td>Displays</td><td>LEDs, display-driver ICs, TFT electronics</td><td>Show flight information to pilots</td></tr>
+        <tr><td>Lighting</td><td>LED semiconductor materials</td><td>Provide cockpit, cabin and exterior lighting</td></tr>
+        <tr><td>Electrical power</td><td>SiC MOSFETs, silicon IGBTs and diodes</td><td>Switch and convert electrical power</td></tr>
+        <tr><td>Engine monitoring/control</td><td>Silicon sensors and integrated circuits</td><td>Monitor temperature, pressure and engine parameters</td></tr>
+        <tr><td>Solar-powered aircraft</td><td>Silicon or GaAs photovoltaic cells</td><td>Convert sunlight into electrical energy</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="environment">
+  <h2>4. Environmental challenges and reliability</h2>
+  <div class="grid">
+    <article class="card"><h3>🌡 Temperature</h3><p>Aircraft electronics may experience very cold and hot conditions. Higher temperature increases thermally generated charge carriers and can increase leakage current.</p></article>
+    <article class="card"><h3>〰 Vibration</h3><p>Electronic assemblies and their connections must be designed and tested to tolerate aircraft vibration and mechanical stress.</p></article>
+    <article class="card"><h3>☢ Radiation</h3><p>High-energy particles can disturb electronic circuits or flip memory bits. Designers use mitigation and testing approaches for radiation effects.</p></article>
+    <article class="card"><h3>⚡ Electrical interference</h3><p>Avionics equipment must be designed to tolerate electromagnetic disturbances and avoid interfering with other systems.</p></article>
+  </div>
+  <div class="card" style="margin-top:15px"><h3>Relevant aviation standards and guidance</h3><p><strong>RTCA DO-160:</strong> Environmental conditions and test procedures for airborne equipment.</p><p><strong>RTCA DO-254:</strong> Design assurance guidance for airborne electronic hardware.</p><p><strong>IEC 62396:</strong> Process management related to atmospheric radiation effects in avionics.</p></div>
+</section>
+
+<section id="conclusion">
+  <h2>5. Conclusion</h2>
+  <div class="card">
+    <p>Semiconductors are essential to modern aircraft because they make sensing, computing, communication, navigation, displays and electrical power control possible. Silicon is widely used in general avionics electronics, while GaAs and GaN support specialised high-frequency applications and SiC is attractive for efficient high-power conversion.</p>
+    <p>The simulation demonstrates the basic signal path from a pressure sensor through signal conditioning, analogue-to-digital conversion and digital processing to an actuator command. It connects Engineering Physics concepts such as band gap, charge carriers, doping, diodes and transistors with practical Aeronautical Engineering applications.</p>
+  </div>
+</section>
+<section>
+  <h2>Key terms</h2>
+  <div class="grid">
+    <div class="card"><h3>Band gap</h3><p>Energy difference between the valence band and conduction band.</p></div>
+    <div class="card"><h3>Doping</h3><p>Adding controlled impurities to change semiconductor conductivity.</p></div>
+    <div class="card"><h3>p–n junction</h3><p>Boundary between p-type and n-type semiconductor regions; the basis of many diodes.</p></div>
+    <div class="card"><h3>MOSFET</h3><p>A transistor whose gate voltage controls current through a channel.</p></div>
+  </div>
+</section>
+</main>
+<footer>Semiconductors in Aircraft &amp; Avionics • Interactive Engineering Physics project<br>Educational simulation only — not approved for aircraft design or operation.</footer>
+<script>
+const temp=document.getElementById('temp'), voltage=document.getElementById('voltage');
+const $=id=>document.getElementById(id);
+function update(){
+ const C=Number(temp.value), V=Number(voltage.value), T=C+273.15;
+ const k=8.617e-5, Eg=1.12, ni300=1e10;
+ const ni=ni300*Math.pow(T/300,1.5)*Math.exp(-(Eg/(2*k))*(1/T-1/300));
+ const adc=Math.round(V/5*4095), error=2.5-V;
+ const command=Math.max(-100,Math.min(100,error*40));
+ $('tempVal').textContent=C; $('voltVal').textContent=V.toFixed(2);
+ $('carrier').textContent=ni.toExponential(2)+' cm⁻³';
+ $('adc').textContent=adc+' / 4095';
+ $('command').textContent=(command>0?'+':'')+command.toFixed(0)+'%';
+ $('commandBar').style.width=Math.abs(command)+'%';
+ $('commandBar').style.marginLeft=command<0?(100-Math.abs(command))+'%':'0';
+ $('explain').textContent=Math.abs(error)<.001?'The sensor is at the reference voltage. The illustrative controller requests no correction.':command>0?'Sensor voltage is below the reference. The illustrative controller requests a positive correction.':'Sensor voltage is above the reference. The illustrative controller requests a negative correction.';
+}
+temp.addEventListener('input',update);voltage.addEventListener('input',update);
+$('reset').addEventListener('click',()=>{temp.value=27;voltage.value=2.5;update()});
+update();
+</script>
+</body>
+</html>
